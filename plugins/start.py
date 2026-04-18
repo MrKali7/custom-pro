@@ -176,7 +176,9 @@ async def start_command(client: Client, message: Message):
         await update_verify_status(id, is_verified=False, verify_count=0)
         verify_status = await get_verify_status(id)
 
-    premium_status = await is_premium_user(id) if await is_premium_enabled() else False
+    verify_enabled = await is_verify_enabled()
+    premium_enabled = await is_premium_enabled()
+    premium_status = await is_premium_user(id) if premium_enabled else False
 
     # Parse payload
     parts = message.text.split()
@@ -275,9 +277,9 @@ async def start_command(client: Client, message: Message):
                 "Please contact the admin.",
                 parse_mode=ParseMode.HTML,
             )
-        if not (verify_status['is_verified'] or premium_status):
+        if (verify_enabled or premium_enabled) and not (verify_status['is_verified'] or premium_status):
             # Show verify/premium gate ONLY when user is trying to access a file
-            if await is_verify_enabled():
+            if verify_enabled:
                 token = ''.join(random.choices(string.ascii_letters + string.digits, k=10))
                 verify_count = int(verify_status.get('verify_count', 0) or 0)
                 await update_verify_status(id, verify_token=token, link="", verify_count=verify_count)
@@ -318,7 +320,7 @@ async def start_command(client: Client, message: Message):
                     quote=True,
                     parse_mode=ParseMode.HTML
                 )
-            else:
+            elif premium_enabled:
                 return await message.reply(
                     "<b>You need a premium subscription to access files.</b>",
                     parse_mode=ParseMode.HTML,
