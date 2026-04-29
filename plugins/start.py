@@ -178,7 +178,7 @@ async def start_command(client: Client, message: Message):
 
     verify_enabled = await is_verify_enabled()
     premium_enabled = await is_premium_enabled()
-    premium_status = await is_premium_user(id) if premium_enabled else False
+    premium_status = await is_premium_user(id)
 
     # Parse payload
     parts = message.text.split()
